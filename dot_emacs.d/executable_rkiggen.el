@@ -1,6 +1,13 @@
 ;; Define and initialise package repositories
 (require 'package)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+
+(setq package-archives
+    '(("gnu"    . "https://elpa.gnu.org/packages/")
+      ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+      ("melpa"  . "https://melpa.org/packages/")))
+
+(unless package-archive-contents
+  (package-refresh-contents))
 
 ;; install use-package if it is not installed
 (unless (package-installed-p 'use-package)
@@ -83,7 +90,7 @@
   ;; (tempel-trigger-prefix "<")
 
   :bind (("M-+" . tempel-complete) ;; Alternative tempel-expand
-	 ("M-*" . tempel-insert))
+	   ("M-*" . tempel-insert))
   :config
   ;; configure the template path
   (setq tempel-path `("~/.emacs.d/templates/tempel/*.eld"))
@@ -100,8 +107,8 @@
     ;; `tempel-expand' *before* the main programming mode Capf, such
     ;; that it will be tried first.
     (setq-local completion-at-point-functions
-		(cons #'tempel-expand
-		      completion-at-point-functions)))
+		  (cons #'tempel-expand
+			completion-at-point-functions)))
 
   (add-hook 'conf-mode-hook 'tempel-setup-capf)
   (add-hook 'prog-mode-hook 'tempel-setup-capf)
@@ -192,9 +199,16 @@
 (setq org-plantuml-jar-path (expand-file-name "~/.emacs.d/bin/plantuml.jar"))
 
 ; make tab works in code blocks
-(setq org-src-tab-acts-natively t)
+(setq org-src-tab-acts-natively t) (add-to-list 'package-archives
+           '("nongnu" . "https://elpa.nongnu.org/nongnu/"))
 
 
+
+(use-package org-contrib
+  :ensure t
+  :config
+  (require 'ox-extra)
+  (ox-extras-activate '(ignore-headlines)))
 
 ; Reveal.js + Org mode
 (use-package ox-reveal
@@ -246,6 +260,20 @@
 (use-package ox-awesomecv
   :load-path "~/.emacs.d/lisp/org-cv"
   :init (require 'ox-awesomecv))
+
+(add-to-list 'load-path "~/.emacs.d/lisp/org-asciidoc/")
+(require 'ox-asciidoc)
+
+;; active ox-gfm
+(use-package ox-gfm :ensure t)
+
+;; install markdown-mode and set it up to gfm-mode for all .md files
+(use-package markdown-mode
+:ensure t
+:mode ("\\.md\\'" . gfm-mode)
+:init (setq markdown-command "multimarkdown")
+:bind (:map markdown-mode-map
+       ("C-c C-e" . markdown-do)))
 
 (defun edit-init-file ()
   "Edit my init file in another window."

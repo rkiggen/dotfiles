@@ -1,4 +1,4 @@
-#+TITLE: Rob Kiggen's Emacs configuration
+#TITLE: Rob Kiggen's Emacs configuration
 #+AUTHOR: Rob Kiggen
 #+EMAIL: robby.kiggen@essential-it.be
 #+STARTUP: hidestars
@@ -25,21 +25,28 @@ Below you can find some of the things I'd like to try out:
 ** Package Management
 
 #+BEGIN_SRC emacs-lisp
-;; Define and initialise package repositories
-(require 'package)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+  ;; Define and initialise package repositories
+  (require 'package)
 
-;; install use-package if it is not installed
-(unless (package-installed-p 'use-package)
-  (package-refresh-contents)
-  (package-install 'use-package))
+  (setq package-archives
+      '(("gnu"    . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa"  . "https://melpa.org/packages/")))
 
-(require 'use-package)
+  (unless package-archive-contents
+    (package-refresh-contents))
 
-(setq package-enable-at-startup nil)
+  ;; install use-package if it is not installed
+  (unless (package-installed-p 'use-package)
+    (package-refresh-contents)
+    (package-install 'use-package))
 
-;; ensure all packages are installed from the package manager
-(setq use-package-always-ensure 't)
+  (require 'use-package)
+
+  (setq package-enable-at-startup nil)
+
+  ;; ensure all packages are installed from the package manager
+  (setq use-package-always-ensure 't)
 #+END_SRC
 
 ** Performance Tweaks
@@ -348,7 +355,8 @@ One such particular case is for creating diagrams (activity or erd) via plantuml
   (setq org-plantuml-jar-path (expand-file-name "~/.emacs.d/bin/plantuml.jar"))
 
   ; make tab works in code blocks
-  (setq org-src-tab-acts-natively t) 
+  (setq org-src-tab-acts-natively t) (add-to-list 'package-archives
+             '("nongnu" . "https://elpa.nongnu.org/nongnu/"))
 #+end_src
 
 
@@ -385,6 +393,20 @@ document, an ebook and many more formats.
 
 In this section we'll define the settings for exporting your work as a journal article, a print-ready book PDF, or an
 ebook. 
+
+*** General
+
+Enable some features from ox-extra, like the ability to hide the title/headline of section but still show the contents
+while exporting.
+
+#+begin_src elisp
+  (use-package org-contrib
+    :ensure t
+    :config
+    (require 'ox-extra)
+    (ox-extras-activate '(ignore-headlines)))
+  
+ #+end_src
 
 *** Html
 Under the folder =~/.emacs.d/publishing/html= I place the export templates I use on a regular basis when I export to
@@ -506,6 +528,32 @@ Zzamboni contributed the [[https://github.com/zzamboni/vita][AwesomeCV]] layout 
   :init (require 'ox-awesomecv))  
 #+END_SRC
 
+*** AsciiDoc
+
+Add an AsciiDoc exporter to the mix:
+
+#+BEGIN_SRC emacs-lisp
+  (add-to-list 'load-path "~/.emacs.d/lisp/org-asciidoc/")
+  (require 'ox-asciidoc)
+#+END_SRC
+
+*** Markdown
+
+For markdown files we'll install the =markdown-mode= in combination with the =ox-gfm= (Github Flavored Markdown) backend
+which is a standalone Org export backend that supersedes standard =ox-md= backend.
+
+#+begin_src elisp
+  ;; active ox-gfm
+  (use-package ox-gfm :ensure t)
+
+  ;; install markdown-mode and set it up to gfm-mode for all .md files
+  (use-package markdown-mode
+  :ensure t
+  :mode ("\\.md\\'" . gfm-mode)
+  :init (setq markdown-command "multimarkdown")
+  :bind (:map markdown-mode-map
+         ("C-c C-e" . markdown-do)))
+#+end_src
 
 * Custom Functions
 
