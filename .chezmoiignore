@@ -1,5 +1,9 @@
+# Global
+**/.git
+**/.github
 
 # Emacs
+session.*
 **/autosave/
 **/autosave/**/*
 **/auto-save-list/
