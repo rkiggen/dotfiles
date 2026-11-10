@@ -1,0 +1,181 @@
+#+TITLE: Technical Manual Example
+#+AUTHOR: Example IT Operations
+#+DATE: November 2026
+#+SETUPFILE: ~/.config/emacs/publishing/latex/technical-manual.setup
+#+LATEX_CLASS: technical-manual
+#+LATEX_CLASS_OPTIONS: [a4paper,11pt,oneside,open=any,parskip=half]
+#+OPTIONS: toc:2 num:t
+#+LATEX_HEADER: \renewcommand{\ManualSubtitle}{Installation, configuration and operations guide}
+#+LATEX_HEADER: \renewcommand{\ManualVersion}{1.2}
+#+LATEX_HEADER: \renewcommand{\ManualDocumentId}{DOC-OPS-001}
+#+LATEX_HEADER: \renewcommand{\ManualClassification}{INTERNAL TECHNICAL DOCUMENTATION}
+# Optional: uncomment and set a logo path relative to the directory from which
+# XeLaTeX runs. Keep the image alongside the manual or in a shared assets folder.
+# #+LATEX_HEADER: \renewcommand{\ManualLogo}{assets/company-logo.pdf}
+
+* Introduction
+
+This manual describes how to install, configure and operate the example
+service. It is intended for administrators who are familiar with Linux
+systems, networking and basic command-line operations.
+
+** Purpose
+
+The purpose of this document is to provide a repeatable operational
+procedure. It records the prerequisites, configuration choices and
+verification steps required to deploy the service consistently.
+
+** Scope
+
+This manual covers:
+
+- Host preparation
+- Installation and initial configuration
+- Service verification
+- Routine maintenance and troubleshooting
+
+It does not cover application development or end-user support procedures.
+
+* Document control
+
+| Version | Date          | Author                  | Changes                 |
+|---------+---------------+-------------------------+-------------------------|
+| 1.0     | 2026-09-15    | Example IT Operations   | Initial version         |
+| 1.2     | 2026-11-09    | Example IT Operations   | Clarified deployment    |
+
+* Architecture overview
+
+The service runs on a Linux host and is managed by systemd. Configuration is
+stored separately from application binaries so that it can be backed up and
+reviewed independently.
+
+#+CAPTION: Simplified service deployment flow
+#+BEGIN_SRC text
+Administrator
+     |
+     v
+Configuration management
+     |
+     v
+Linux host -----> systemd service
+                       |
+                       v
+                 Application
+#+END_SRC
+
+* Prerequisites
+
+Before starting, verify that the following requirements are met:
+
+- A supported Linux distribution is installed.
+- Administrative access is available through an approved method.
+- DNS resolution and required network routes are working.
+- The host has sufficient disk space and memory.
+- A backup or recovery point exists before modifying an existing installation.
+
+#+BEGIN_manualnote
+Use the organisation's approved change process before applying changes to
+production systems. Test the procedure on a non-production host first.
+#+END_manualnote
+
+* Installation
+
+** Prepare the host
+
+Update the package index and install the required tools. The following
+commands are illustrative; adapt package names to the target distribution.
+
+#+BEGIN_SRC bash
+sudo apt update
+sudo apt install curl ca-certificates
+#+END_SRC
+
+** Install the service
+
+Download the release using the organisation's approved source and verify its
+checksum or signature before installation.
+
+#+BEGIN_manualwarning
+Do not pipe an unverified remote script directly into a root shell. Download
+the artifact, verify its origin and integrity, and inspect installation
+instructions before executing it.
+#+END_manualwarning
+
+* Configuration
+
+** Configure the service
+
+Keep environment-specific values in a configuration file rather than
+embedding them in scripts or application binaries.
+
+#+BEGIN_SRC ini
+[service]
+listen_address = 127.0.0.1
+listen_port = 8080
+log_level = info
+#+END_SRC
+
+** Apply the configuration
+
+After changing configuration, validate the file and restart the service
+during an approved maintenance window.
+
+#+BEGIN_SRC bash
+sudo systemctl restart example.service
+sudo systemctl --no-pager --full status example.service
+#+END_SRC
+
+#+BEGIN_manualimportant
+Do not restart a production service until you have confirmed the impact,
+maintenance window and rollback procedure.
+#+END_manualimportant
+
+* Verification
+
+A deployment is considered successful when all of the following checks pass:
+
+1. The service is enabled and active.
+2. The expected listening socket is present.
+3. The health endpoint returns the expected response.
+4. Relevant logs contain no startup or configuration errors.
+
+#+BEGIN_SRC bash
+systemctl is-enabled example.service
+systemctl is-active example.service
+ss -lntp
+#+END_SRC
+
+* Troubleshooting
+
+| Symptom                 | Possible cause             | First check                  |
+|-------------------------+----------------------------+------------------------------|
+| Service will not start  | Invalid configuration      | Inspect service logs         |
+| Port is unavailable    | Another process owns it    | Check listening sockets      |
+| Health check fails      | Dependency unavailable     | Verify DNS and connectivity  |
+
+For systemd services, inspect recent log entries with:
+
+#+BEGIN_SRC bash
+journalctl -u example.service --since "30 minutes ago" --no-pager
+#+END_SRC
+
+* Maintenance
+
+Review the service regularly:
+
+- Check available updates and security advisories.
+- Verify that backups complete and can be restored.
+- Review logs and monitoring alerts.
+- Remove obsolete credentials and configuration.
+- Revalidate access permissions after operational changes.
+
+* References
+
+- Operating system documentation: https://www.debian.org/doc/
+- systemd documentation: https://www.freedesktop.org/software/systemd/
+
+* Appendix: Export notes
+
+This example expects XeLaTeX and the fonts Libertinus Serif, Inter and
+JetBrains Mono to be installed. Org source blocks are configured to use
+the \texttt{listings} backend in the Emacs configuration.

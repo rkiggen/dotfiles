@@ -1,0 +1,122 @@
+
+# Technical Report - A4
+# ======================
+# Usage: put  #+SETUPFILE: /path/to/technical-report.setup  at the top of an Org file.
+# Requires the "technical-report" class to be registered in `org-latex-classes'.
+
+#+LATEX_COMPILER: xelatex
+#+LATEX_CLASS: technical-report
+#+LATEX_CLASS_OPTIONS: [a4paper,11pt,oneside,parskip=half,captions=tableheading]
+
+# Packages (graphicx, hyperref and fontspec are already loaded by Org)
+#+LATEX_HEADER: \usepackage{fontspec}
+#+LATEX_HEADER: \usepackage{microtype}
+#+LATEX_HEADER: \usepackage{geometry}
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage{booktabs}
+#+LATEX_HEADER: \usepackage{tabularx}
+#+LATEX_HEADER: \usepackage{enumitem}
+#+LATEX_HEADER: \usepackage{listings}
+#+LATEX_HEADER: \usepackage{tikz}
+#+LATEX_HEADER: \usepackage[automark,autooneside=false,headsepline=0.4pt]{scrlayer-scrpage}
+#+LATEX_HEADER: \usepackage{lastpage}
+
+# Typography
+#+LATEX_HEADER: \setmainfont{Libertinus Serif}
+#+LATEX_HEADER: \setsansfont{Inter}
+# Load JetBrains Mono by file name: the static .otf files from TeX Live (jetbrainsmono-otf).
+# The system copy is a variable font, which xdvipdfmx cannot embed.
+#+LATEX_HEADER: \setmonofont{JetBrainsMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Scale=MatchLowercase]
+
+# Page layout (paragraph spacing comes from the KOMA option parskip=half)
+#+LATEX_HEADER: \geometry{a4paper,top=25mm,bottom=25mm,left=28mm,right=25mm,headheight=14pt}
+
+# Colours
+#+LATEX_HEADER: \definecolor{reportprimary}{HTML}{183B56}
+#+LATEX_HEADER: \definecolor{reportsecondary}{HTML}{526777}
+#+LATEX_HEADER: \definecolor{reportaccent}{HTML}{2F80A5}
+#+LATEX_HEADER: \definecolor{reportlight}{HTML}{F2F5F7}
+#+LATEX_HEADER: \definecolor{reportcode}{HTML}{F5F7F9}
+
+# Links: web links in accent colour; internal links (TOC, page refs, cross-refs) keep their own colour
+#+LATEX_HEADER: \hypersetup{colorlinks=true,linkcolor=.,citecolor=.,urlcolor=reportaccent}
+
+# Heading typography
+#+LATEX_HEADER: \setkomafont{disposition}{\sffamily\bfseries\color{reportprimary}}
+#+LATEX_HEADER: \setkomafont{section}{\Large}
+#+LATEX_HEADER: \setkomafont{subsection}{\large}
+#+LATEX_HEADER: \setkomafont{subsubsection}{\normalsize}
+
+# Lists
+#+LATEX_HEADER: \setlist{nosep,leftmargin=2em}
+#+LATEX_HEADER: \setlist[itemize]{label=\textcolor{reportaccent}{\textbullet}}
+
+# Code listings
+#+LATEX_HEADER: \lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{reportcode},frame=single,rulecolor=\color{reportlight},breaklines=true,showstringspaces=false,columns=fullflexible,xleftmargin=1em,framexleftmargin=0.5em}
+
+
+# Headers and footers (KOMA-native)
+#+LATEX_HEADER: \pagestyle{scrheadings}
+#+LATEX_HEADER: \automark[subsection]{section}
+#+LATEX_HEADER: \clearpairofpagestyles
+#+LATEX_HEADER: \setkomafont{pageheadfoot}{\small\sffamily\color{reportsecondary}}
+#+LATEX_HEADER: \setkomafont{pagenumber}{}
+#+LATEX_HEADER: \ihead{\leftmark}
+#+LATEX_HEADER: \ohead{\rightmark}
+#+LATEX_HEADER: \ifoot*{\csname @title\endcsname}
+#+LATEX_HEADER: \ofoot*{\thepage\ /\ \pageref{LastPage}}
+
+# Tables
+#+LATEX_HEADER: \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+# Cover page: full-page background image, darkened so the white text stays readable.
+# - Use an absolute path. If the image is missing, the cover is solid reportprimary
+#   and the .log says "Cover image not found".
+# - The image is scaled to fill the page and cropped (portrait images crop least).
+# - \ReportCoverShade: 0 = image untouched, 1 = solid colour.
+#+LATEX_HEADER: \newcommand{\ReportCoverImage}{/home/rkiggen/.config/emacs/publishing/latex/assets/report-cover.jpg}
+#+LATEX_HEADER: \newcommand{\ReportCoverShade}{0.55}
+#+LATEX_HEADER: \newsavebox{\ReportCoverBox}
+#+LATEX_HEADER: \newif\ifReportCoverFound
+#+LATEX_HEADER: \makeatletter
+#+LATEX_HEADER: \newcommand{\ReportCoverBackground}{%
+#+LATEX_HEADER:   \IfFileExists{\ReportCoverImage}{%
+#+LATEX_HEADER:     \ReportCoverFoundtrue
+#+LATEX_HEADER:     \sbox{\ReportCoverBox}{\includegraphics{\ReportCoverImage}}%
+#+LATEX_HEADER:     \ifnum\numexpr\wd\ReportCoverBox*1000/\ht\ReportCoverBox\relax>\numexpr\paperwidth*1000/\paperheight\relax
+#+LATEX_HEADER:       \sbox{\ReportCoverBox}{\includegraphics[height=\paperheight]{\ReportCoverImage}}%
+#+LATEX_HEADER:     \else
+#+LATEX_HEADER:       \sbox{\ReportCoverBox}{\includegraphics[width=\paperwidth]{\ReportCoverImage}}%
+#+LATEX_HEADER:     \fi
+#+LATEX_HEADER:   }{\ReportCoverFoundfalse\GenericWarning{}{Cover image not found: \ReportCoverImage}}%
+#+LATEX_HEADER:   \noindent\begin{tikzpicture}[remember picture,overlay]
+#+LATEX_HEADER:     \fill[reportprimary] (current page.south west) rectangle (current page.north east);
+#+LATEX_HEADER:     \ifReportCoverFound
+#+LATEX_HEADER:       \begin{scope}
+#+LATEX_HEADER:         \clip (current page.south west) rectangle (current page.north east);
+#+LATEX_HEADER:         \node[inner sep=0pt] at (current page.center) {\usebox{\ReportCoverBox}};
+#+LATEX_HEADER:       \end{scope}
+#+LATEX_HEADER:       \fill[reportprimary,opacity=\ReportCoverShade] (current page.south west) rectangle (current page.north east);
+#+LATEX_HEADER:     \fi
+#+LATEX_HEADER:   \end{tikzpicture}\par}
+#+LATEX_HEADER: \renewcommand{\maketitle}{%
+#+LATEX_HEADER:   \begin{titlepage}
+#+LATEX_HEADER:     \thispagestyle{empty}
+#+LATEX_HEADER:     \ReportCoverBackground
+#+LATEX_HEADER:     \vspace*{0.28\textheight}
+#+LATEX_HEADER:     {\sffamily\color{reportaccent!40!white}\large TECHNICAL REPORT\par}
+#+LATEX_HEADER:     \vspace{0.8cm}
+#+LATEX_HEADER:     {\sffamily\bfseries\color{white}\fontsize{30}{36}\selectfont
+#+LATEX_HEADER:       \@title\par}
+#+LATEX_HEADER:     \ifx\@subtitle\@empty\else
+#+LATEX_HEADER:       \vspace{0.4cm}
+#+LATEX_HEADER:       {\sffamily\color{white!85!reportprimary}\LARGE\@subtitle\par}
+#+LATEX_HEADER:     \fi
+#+LATEX_HEADER:     \vspace{0.8cm}
+#+LATEX_HEADER:     {\sffamily\color{white!85!reportprimary}\Large\@author\par}
+#+LATEX_HEADER:     \vfill
+#+LATEX_HEADER:     {\sffamily\color{white!85!reportprimary}\large\@date\par}
+#+LATEX_HEADER:     \vspace{1cm}
+#+LATEX_HEADER:   \end{titlepage}
+#+LATEX_HEADER: }
+#+LATEX_HEADER: \makeatother

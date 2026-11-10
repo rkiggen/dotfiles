@@ -1,0 +1,28 @@
+#+TITLE: Infrastructure Architecture
+#+SUBTITLE: Technical Design Document
+#+AUTHOR: Your Company
+#+DATE: November 2026
+
+#+DESCRIPTION: Example technical report demonstrating the publishing template.
+
+* Introduction
+
+This document demonstrates the technical report publishing
+template using Emacs Org mode and XeLaTeX.
+
+The objective is to produce professional technical documentation
+with consistent typography and visual presentation.
+
+* Architecture Overview
+
+The architecture consists of several independent components.
+
+
+| Column 1                 | Column 2                   | Column 3                       |
+|--------------------------+----------------------------+--------------------------------|
+| This is the first column | And this is the second one | And then we have the third one |
+| Aaaaa                    | Bbbb                       | Cccccc                         |
+
+#+begin_src c#
+  Console.WriteLine('Hello World');
+#+end_src

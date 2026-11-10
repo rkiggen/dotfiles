@@ -1,0 +1,12 @@
+# Exclude these files:
+session.*
+
+# Exclude these folders:
+/auto-save-list/
+/backups/
+/eln-cache/
+/elpa/
+/eshell/
+/state/
+/transient/
+/straight/

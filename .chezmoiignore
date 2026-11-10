@@ -18,3 +18,9 @@ session.*
 **/server/**/*
 **/transient/
 **/transient/**/*
+**/straight/
+**/straight/**/*
+**/state/
+**/state/**/*
+**/eshell/
+**/eshell/**/*

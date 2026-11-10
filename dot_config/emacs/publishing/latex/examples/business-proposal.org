@@ -1,0 +1,78 @@
+#+TITLE: Managed IT Services Proposal
+#+AUTHOR: Your Company
+#+DATE: November 2026
+#+DESCRIPTION: Proposal for managed IT services.
+
+#+SETUPFILE: ~/.config/emacs/publishing/latex/business-proposal.setup
+
+#+LATEX_HEADER: \renewcommand{\ProposalClient}{Example Customer}
+#+LATEX_HEADER: \renewcommand{\ProposalVersion}{1.0}
+#+LATEX_HEADER: \renewcommand{\ProposalValidity}{30 November 2026}
+
+* Executive Summary
+
+This proposal describes our approach to providing reliable,
+secure and professionally managed IT services.
+
+Our objective is to establish a predictable IT environment
+that supports the customer's business operations.
+
+* Understanding and Objectives
+
+The customer requires a reliable IT environment with
+appropriate security, monitoring and support.
+
+The primary objectives are:
+
+- Improve operational reliability.
+- Reduce security risks.
+- Establish predictable IT costs.
+- Provide responsive technical support.
+
+* Proposed Solution
+
+We propose a managed IT services solution consisting of
+the following components.
+
+** Managed Workplace
+
+Centralised management and monitoring of workstations.
+
+** Security Management
+
+Endpoint protection, patch management and security monitoring.
+
+** Support Services
+
+Remote technical support and incident handling.
+
+* Scope of Work
+
+| Deliverable | Description |
+|-------------+-------------|
+| Monitoring  | Continuous infrastructure monitoring |
+| Maintenance | Regular patching and maintenance |
+| Support     | Remote technical assistance |
+
+* Investment
+
+| Service | Monthly cost |
+|---------+--------------|
+| Managed Workplace | € 175.00 |
+| Security Services | €  75.00 |
+| Support           | € 150.00 |
+|-------------------+--------------|
+| Total             | € 400.00 |
+
+* Assumptions and Exclusions
+
+The proposal assumes that the customer provides the
+necessary access and cooperation.
+
+Activities not explicitly described in the scope of work
+are excluded unless agreed separately.
+
+* Acceptance
+
+By signing this proposal, the customer agrees to the
+described scope and commercial conditions.

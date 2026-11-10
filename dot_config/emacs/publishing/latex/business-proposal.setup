@@ -1,0 +1,109 @@
+# Business Proposal
+# =================
+
+#+LATEX_COMPILER: xelatex
+#+LATEX_CLASS: business-proposal
+#+LATEX_CLASS_OPTIONS: [a4paper,11pt,oneside,parskip=half]
+
+# Packages
+#+LATEX_HEADER: \usepackage{fontspec}
+#+LATEX_HEADER: \usepackage{microtype}
+#+LATEX_HEADER: \usepackage{geometry}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage{booktabs}
+#+LATEX_HEADER: \usepackage{tabularx}
+#+LATEX_HEADER: \usepackage{array}
+#+LATEX_HEADER: \usepackage{enumitem}
+#+LATEX_HEADER: \usepackage{scrlayer-scrpage}
+#+LATEX_HEADER: \usepackage{hyperref}
+#+LATEX_HEADER: \usepackage{bookmark}
+
+# Typography
+#+LATEX_HEADER: \setmainfont{Inter}
+#+LATEX_HEADER: \setsansfont{Inter}
+#+LATEX_HEADER: \setmonofont{JetBrains Mono}
+
+# Page layout
+#+LATEX_HEADER: \geometry{a4paper,top=25mm,bottom=25mm,left=27mm,right=27mm}
+#+LATEX_HEADER: \setlength{\parindent}{0pt}
+
+# Colour palette
+#+LATEX_HEADER: \definecolor{proposalprimary}{HTML}{183B56}
+#+LATEX_HEADER: \definecolor{proposalaccent}{HTML}{2F80A5}
+#+LATEX_HEADER: \definecolor{proposalsecondary}{HTML}{526777}
+#+LATEX_HEADER: \definecolor{proposalbackground}{HTML}{F2F5F7}
+#+LATEX_HEADER: \definecolor{proposalborder}{HTML}{DCE4E9}
+
+# Typography and headings
+#+LATEX_HEADER: \setkomafont{disposition}{\sffamily\bfseries\color{proposalprimary}}
+#+LATEX_HEADER: \setkomafont{section}{\Large}
+#+LATEX_HEADER: \setkomafont{subsection}{\large}
+#+LATEX_HEADER: \setkomafont{subsubsection}{\normalsize}
+
+# Section spacing
+#+LATEX_HEADER: \RedeclareSectionCommand[beforeskip=2.5ex,afterskip=1.2ex]{section}
+#+LATEX_HEADER: \RedeclareSectionCommand[beforeskip=2ex,afterskip=0.8ex]{subsection}
+
+# Lists
+#+LATEX_HEADER: \setlist{nosep,leftmargin=2em}
+#+LATEX_HEADER: \setlist[itemize]{label=\textcolor{proposalaccent}{\textbullet}}
+
+# Tables
+#+LATEX_HEADER: \renewcommand{\arraystretch}{1.3}
+
+# Hyperlinks and PDF metadata
+#+LATEX_HEADER: \hypersetup{colorlinks=true,linkcolor=proposalprimary,urlcolor=proposalaccent,citecolor=proposalprimary,pdfborder={0 0 0}}
+
+# Header and footer
+#+LATEX_HEADER: \clearpairofpagestyles
+#+LATEX_HEADER: \automark{section}
+#+LATEX_HEADER: \ihead{\small\sffamily\color{proposalsecondary}\headmark}
+#+LATEX_HEADER: \ohead{\small\sffamily\color{proposalsecondary}BUSINESS PROPOSAL}
+#+LATEX_HEADER: \cfoot{\small\sffamily\color{proposalsecondary}\pagemark}
+#+LATEX_HEADER: \setheadsepline{0.4pt}
+#+LATEX_HEADER: \setkomafont{pageheadfoot}{\normalfont}
+#+LATEX_HEADER: \pagestyle{scrheadings}
+
+# Cover page metadata
+#+LATEX_HEADER: \newcommand{\ProposalClient}{}
+#+LATEX_HEADER: \newcommand{\ProposalVersion}{1.0}
+#+LATEX_HEADER: \newcommand{\ProposalValidity}{}
+#+LATEX_HEADER: \newcommand{\ProposalConfidentiality}{CONFIDENTIAL}
+
+# Cover page
+#+LATEX_HEADER: \makeatletter
+#+LATEX_HEADER: \renewcommand{\maketitle}{%
+#+LATEX_HEADER:   \begin{titlepage}
+#+LATEX_HEADER:     \thispagestyle{empty}
+#+LATEX_HEADER:     \vspace*{1cm}
+#+LATEX_HEADER:     {\color{proposalaccent}\rule{\textwidth}{3pt}\par}
+#+LATEX_HEADER:     \vspace{2cm}
+#+LATEX_HEADER:     {\sffamily\bfseries\color{proposalprimary}\fontsize{32}{38}\selectfont
+#+LATEX_HEADER:       \@title\par}
+#+LATEX_HEADER:     \vspace{0.8cm}
+#+LATEX_HEADER:     {\sffamily\color{proposalsecondary}\Large
+#+LATEX_HEADER:       \@date\par}
+#+LATEX_HEADER:     \vspace{2.5cm}
+#+LATEX_HEADER:     \ifx\ProposalClient\empty\else
+#+LATEX_HEADER:       {\sffamily\color{proposalsecondary}\small PREPARED FOR\par}
+#+LATEX_HEADER:       \vspace{0.3cm}
+#+LATEX_HEADER:       {\sffamily\bfseries\color{proposalprimary}\Large
+#+LATEX_HEADER:         \ProposalClient\par}
+#+LATEX_HEADER:     \fi
+#+LATEX_HEADER:     \vfill
+#+LATEX_HEADER:     {\color{proposalborder}\rule{\textwidth}{0.5pt}\par}
+#+LATEX_HEADER:     \vspace{0.5cm}
+#+LATEX_HEADER:     {\sffamily\small\color{proposalsecondary}
+#+LATEX_HEADER:       Version \ProposalVersion\hfill
+#+LATEX_HEADER:       \ProposalConfidentiality\par}
+#+LATEX_HEADER:     \ifx\ProposalValidity\empty\else
+#+LATEX_HEADER:       \vspace{0.3cm}
+#+LATEX_HEADER:       {\sffamily\small\color{proposalsecondary}
+#+LATEX_HEADER:         Valid until \ProposalValidity\par}
+#+LATEX_HEADER:     \fi
+#+LATEX_HEADER:     \vspace{1cm}
+#+LATEX_HEADER:     {\color{proposalaccent}\rule{\textwidth}{3pt}\par}
+#+LATEX_HEADER:   \end{titlepage}
+#+LATEX_HEADER: }
+#+LATEX_HEADER: \makeatother

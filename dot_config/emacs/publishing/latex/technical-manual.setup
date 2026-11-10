@@ -1,0 +1,115 @@
+# Technical Manual — shared LaTeX styling
+#
+# Use with:
+#   #+LATEX_CLASS: technical-manual
+#   #+SETUPFILE: ~/.config/emacs/publishing/latex/technical-manual.setup
+#
+# Requires XeLaTeX and the fonts Libertinus Serif, Inter and JetBrains Mono.
+
+#+LATEX_HEADER: \usepackage{fontspec}
+#+LATEX_HEADER: \usepackage{microtype}
+#+LATEX_HEADER: \usepackage[a4paper,top=25mm,bottom=25mm,left=27mm,right=25mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage{booktabs}
+#+LATEX_HEADER: \usepackage{tabularx}
+#+LATEX_HEADER: \usepackage{array}
+#+LATEX_HEADER: \usepackage{enumitem}
+#+LATEX_HEADER: \usepackage{listings}
+#+LATEX_HEADER: \usepackage[most]{tcolorbox}
+#+LATEX_HEADER: \usepackage[automark,headsepline=0.4pt]{scrlayer-scrpage}
+#+LATEX_HEADER: \usepackage{bookmark}
+
+#+LATEX_HEADER: \setmainfont{Libertinus Serif}
+#+LATEX_HEADER: \setsansfont{Inter}
+# Load JetBrains Mono by file name: the static .otf files from TeX Live (jetbrainsmono-otf).
+# The system copy is a variable font, which xdvipdfmx cannot embed.
+#+LATEX_HEADER: \setmonofont{JetBrainsMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Scale=MatchLowercase]
+
+#+LATEX_HEADER: \definecolor{manualprimary}{HTML}{183B56}
+#+LATEX_HEADER: \definecolor{manualsecondary}{HTML}{526777}
+#+LATEX_HEADER: \definecolor{manualaccent}{HTML}{2F80A5}
+#+LATEX_HEADER: \definecolor{manuallight}{HTML}{F2F5F7}
+#+LATEX_HEADER: \definecolor{manualborder}{HTML}{DCE4E9}
+#+LATEX_HEADER: \definecolor{manualcodebg}{HTML}{F5F7F9}
+#+LATEX_HEADER: \definecolor{manualwarning}{HTML}{B7791F}
+#+LATEX_HEADER: \definecolor{manualdanger}{HTML}{B54747}
+
+#+LATEX_HEADER: \setkomafont{disposition}{\sffamily\bfseries\color{manualprimary}}
+#+LATEX_HEADER: \setkomafont{chapter}{\Huge}
+#+LATEX_HEADER: \setkomafont{section}{\Large}
+#+LATEX_HEADER: \setkomafont{subsection}{\large}
+#+LATEX_HEADER: \setkomafont{subsubsection}{\normalsize}
+#+LATEX_HEADER: \RedeclareSectionCommand[beforeskip=2.8ex plus 1ex minus .2ex,afterskip=1.5ex plus .2ex]{chapter}
+#+LATEX_HEADER: \setcounter{secnumdepth}{3}
+#+LATEX_HEADER: \setcounter{tocdepth}{2}
+
+#+LATEX_HEADER: \setlist{itemsep=0.25em,topsep=0.4em}
+#+LATEX_HEADER: \setlist[enumerate]{leftmargin=2.2em}
+#+LATEX_HEADER: \setlist[itemize]{leftmargin=1.6em}
+#+LATEX_HEADER: \renewcommand{\arraystretch}{1.2}
+#+LATEX_HEADER: \setlength{\emergencystretch}{3em}
+
+#+LATEX_HEADER: \lstdefinestyle{manualcode}{basicstyle=\ttfamily\small,backgroundcolor=\color{manualcodebg},frame=single,rulecolor=\color{manualborder},framerule=0.5pt,framesep=6pt,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false, numbers=left,numberstyle=\tiny\color{manualsecondary},numbersep=8pt, xleftmargin=1.5em,framexleftmargin=1.2em,tabsize=2}
+#+LATEX_HEADER: \lstset{style=manualcode}
+
+# Org passes the src block language straight to listings. These are not
+# built into listings, so define them here (add more the same way).
+#+LATEX_HEADER: \lstdefinelanguage{text}{}
+#+LATEX_HEADER: \lstdefinelanguage{ini}{morecomment=[l]{;},morecomment=[l]{\#},morestring=[b]",sensitive=false}
+#+LATEX_HEADER: \lstdefinelanguage{conf}{morecomment=[l]{\#},morestring=[b]"}
+
+#+LATEX_HEADER: \newtcolorbox{manualnote}{breakable,colback=manuallight,colframe=manualaccent,boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries,title=Note}
+#+LATEX_HEADER: \newtcolorbox{manualwarning}{breakable,colback=manuallight,colframe=manualwarning,boxrule=0.8pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries,title=Warning}
+#+LATEX_HEADER: \newtcolorbox{manualimportant}{breakable,colback=manuallight,colframe=manualdanger,boxrule=0.8pt,arc=1mm,left=3mm,right=3mm,top=2mm,bottom=2mm,fonttitle=\sffamily\bfseries,title=Important}
+
+#+LATEX_HEADER: \hypersetup{colorlinks=true,linkcolor=manualprimary,urlcolor=manualaccent,citecolor=manualsecondary,pdfborder={0 0 0}}
+#+LATEX_HEADER: \urlstyle{same}
+
+#+LATEX_HEADER: \clearpairofpagestyles
+#+LATEX_HEADER: \automark[section]{chapter}
+#+LATEX_HEADER: \ihead{\small\sffamily\color{manualsecondary}\headmark}
+#+LATEX_HEADER: \ohead{\small\sffamily\color{manualsecondary}\pagemark}
+#+LATEX_HEADER: \cfoot{}
+#+LATEX_HEADER: \setkomafont{pageheadfoot}{\normalfont}
+#+LATEX_HEADER: \pagestyle{scrheadings}
+
+# \ManualIfSet{\Macro}{content}: typesets content only if \Macro is non-empty.
+# (\ifx\Macro\empty fails for macros made with \newcommand/\renewcommand.)
+#+LATEX_HEADER: \newcommand{\ManualIfSet}[2]{\if\relax\detokenize\expandafter{#1}\relax\else#2\fi}
+
+# Cover metadata. Override these in the individual Org document with
+# #+LATEX_HEADER: \renewcommand{\ManualSubtitle}{...}
+# and similar commands.
+#+LATEX_HEADER: \newcommand{\ManualSubtitle}{}
+#+LATEX_HEADER: \newcommand{\ManualVersion}{1.0}
+#+LATEX_HEADER: \newcommand{\ManualDocumentId}{}
+#+LATEX_HEADER: \newcommand{\ManualClassification}{}
+#+LATEX_HEADER: \newcommand{\ManualLogo}{}
+
+#+LATEX_HEADER: \makeatletter
+#+LATEX_HEADER: \renewcommand{\maketitle}{%
+#+LATEX_HEADER:   \begin{titlepage}
+#+LATEX_HEADER:     \thispagestyle{empty}
+#+LATEX_HEADER:     \raggedright
+#+LATEX_HEADER:     \vspace*{12mm}
+#+LATEX_HEADER:     \ManualIfSet{\ManualLogo}{\includegraphics[width=42mm,height=18mm,keepaspectratio]{\ManualLogo}\par\vspace{18mm}}
+#+LATEX_HEADER:     {\color{manualaccent}\hrule height 1.2pt}
+#+LATEX_HEADER:     \vspace{22mm}
+#+LATEX_HEADER:     \ManualIfSet{\ManualClassification}{{\sffamily\small\bfseries\color{manualsecondary}\MakeUppercase{\ManualClassification}\par}}
+#+LATEX_HEADER:     \vspace{8mm}
+#+LATEX_HEADER:     {\sffamily\bfseries\color{manualprimary}\fontsize{30}{36}\selectfont\@title\par}
+#+LATEX_HEADER:     \ManualIfSet{\ManualSubtitle}{\vspace{6mm}{\sffamily\Large\color{manualsecondary}\ManualSubtitle\par}}
+#+LATEX_HEADER:     \vspace{18mm}
+#+LATEX_HEADER:     {\color{manualborder}\hrule width 0.32\textwidth height 0.8pt}
+#+LATEX_HEADER:     \vspace{8mm}
+#+LATEX_HEADER:     {\sffamily\large\@author\par}
+#+LATEX_HEADER:     \vspace{2mm}
+#+LATEX_HEADER:     {\sffamily\color{manualsecondary}\@date\par}
+#+LATEX_HEADER:     \vfill
+#+LATEX_HEADER:     {\sffamily\small\color{manualsecondary}Version \ManualVersion\par}
+#+LATEX_HEADER:     \ManualIfSet{\ManualDocumentId}{{\sffamily\small\color{manualsecondary}\ManualDocumentId\par}}
+#+LATEX_HEADER:     \vspace{2mm}
+#+LATEX_HEADER:     {\color{manualaccent}\hrule height 1.2pt}
+#+LATEX_HEADER:   \end{titlepage}
+#+LATEX_HEADER: }
+#+LATEX_HEADER: \makeatother
