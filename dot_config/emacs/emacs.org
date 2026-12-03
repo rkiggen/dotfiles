@@ -672,8 +672,8 @@ The table of contents is followed by a page break.
             \\usepackage{wrapfig}
             \\usepackage{rotating}
             \\usepackage[normalem]{ulem}
+            \\usepackage{amsmath}
             \\usepackage{amssymb}
-            \\usepackage{hyperref}
             \\usepackage{hyperref}  
             [PACKAGES]
             [EXTRA]"
@@ -687,7 +687,7 @@ The table of contents is followed by a page break.
     )  
 #+end_src
 
-**** Multilingual PDF Export
+**** Multilingual PDF Exports
 Export a document in one language: =M-x my/org-export-pdf-language=.
 The document defines =#+title_<lang>= / =#+subtitle_<lang>= and tags
 headings with =:en:= / =:nl:=. Writes =<file>-<lang>.pdf=.
@@ -699,6 +699,23 @@ headings with =:en:= / =:nl:=. Writes =<file>-<lang>.pdf=.
     :load-path "lisp/"
     :commands rk/org-export-pdf-language
     :bind (:map org-mode-map ("C-c e" . rk/org-export-pdf-language)))
+#+end_src
+
+**** Cleanup PDF Exports
+=M-x my/org-export-cleanup= deletes the files a LaTeX/PDF export leaves
+behind (=.tex=, =.log=, =.aux=, =.xdv=, =.toc=, …) in the folder of the
+current Org file. It only removes files named after an Org file in that
+folder, including language versions such as =report-nl.tex=, so PDFs and
+unrelated =.tex= files are kept. It asks for confirmation first; with
+=C-u= it deletes without asking.
+
+#+begin_src emacs-lisp
+  ;; Cleanup PDF exports
+  (use-package org-export-cleanup
+    :straight nil
+    :load-path "lisp/"
+    :commands rk/org-export-cleanup
+    :bind (:map org-mode-map ("C-c E" . rk/org-export-cleanup)))
 #+end_src
 
 *** Resumes

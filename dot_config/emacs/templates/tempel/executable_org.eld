@@ -14,25 +14,30 @@ org-mode
 (oxhugo & ":PROPERTIES:"  n ":EXPORT_FILE_NAME: " (p "Simple Filename") n ":EXPORT_DATE: " (format-time-string "%Y-%m-%d") n ":EXPORT_HUGO_DRAFT: false" n ":END:")
 (readmecollapse  "*** " (p "Heading") n "#+HTML: <details> <summary> " (p "sub-heading")  " </summary>" n (r> "link or any comments") n n "#+HTML: </details>" n)
 
-;; latex setup files
-(techreport & "#+SETUPFILE: /home/rkiggen/.config/emacs/publishing/latex/technical-report.setup" n)	
+;; setup files
 
-(busproposal & "#+SETUPFILE: /home/rkiggen/.config/emacs/publishing/latex/business-proposal.setup" n
-             "#+LATEX_HEADER: \\renewcommand{\\ProposalClient}{Example Customer}" n
-             "#+LATEX_HEADER: \\renewcommand{\\ProposalVersion}{1.0}" n
-             "#+LATEX_HEADER: \\renewcommand{\\ProposalValidity}{30 November 2026}")
+;; macro's
+(macro & "#+setupfile: \"~/.config/emacs/org/setup/org-macros.setup\"" n)
 
-(techmanual & "#+SETUPFILE: /home/rkiggen/.config/emacs/publishing/latex/technical-manual.setup" n
-            "#+LATEX_CLASS: technical-manual" n
-            "#+LATEX_CLASS_OPTIONS: [a4paper,11pt,oneside,open=any,parskip=half]" n
-            "#+OPTIONS: toc:2 num:t" n
-            "#+LATEX_HEADER: \\renewcommand{\\ManualSubtitle}{Installation, configuration and operations guide}" n
-            "#+LATEX_HEADER: \\renewcommand{\\ManualVersion}{1.2}" n
-            "#+LATEX_HEADER: \\renewcommand{\\ManualDocumentId}{DOC-OPS-001}" n
-            "#+LATEX_HEADER: \\renewcommand{\\ManualClassification}{INTERNAL TECHNICAL DOCUMENTATION}" n
+;; latex exports
+(techreport & "#+setupfile: \"~/.config/emacs/publishing/latex/technical-report.setup\"" n)	
+
+(busproposal & "#+setupfile: \"~/.config/emacs/publishing/latex/business-proposal.setup\"" n
+             "#+latex_header: \\renewcommand{\\ProposalClient}{Example Customer}" n
+             "#+latex_header: \\renewcommand{\\ProposalVersion}{1.0}" n
+             "#+latex_header: \\renewcommand{\\ProposalValidity}{30 November 2026}")
+
+(techmanual & "#+setupfile: \"~/.config/emacs/publishing/latex/technical-manual.setup\"" n
+            "#+latex_class: technical-manual" n
+            "#+latex_class_options: [a4paper,11pt,oneside,open=any,parskip=half]" n ;
+            "#+options: toc:2 num:t" n
+            "#+latex_header: \\renewcommand{\\ManualSubtitle}{Installation, configuration and operations guide}" n ;
+            "#+latex_header: \\renewcommand{\\ManualVersion}{1.2}" n
+            "#+latex_header: \\renewcommand{\\ManualDocumentId}{DOC-OPS-001}" n
+            "#+latex_header: \\renewcommand{\\ManualClassification}{INTERNAL TECHNICAL DOCUMENTATION}" n
             "# Optional: uncomment and set a logo path relative to the directory from which" n
             "# XeLaTeX runs. Keep the image alongside the manual or in a shared assets folder." n
-            "# #+LATEX_HEADER: \\renewcommand{\\ManualLogo}{assets/company-logo.pdf}")
+            "# #+latex_header: \\renewcommand{\\ManualLogo}{assets/company-logo.pdf}") ;
 
 ;; taken from https://github.com/minad/tempel/blob/5b09f612cfd805dba5e90bf06580583cab045499/README.org#template-file-format
 (caption & "#+caption: ")

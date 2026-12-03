@@ -378,8 +378,8 @@
           \\usepackage{wrapfig}
           \\usepackage{rotating}
           \\usepackage[normalem]{ulem}
+          \\usepackage{amsmath}
           \\usepackage{amssymb}
-          \\usepackage{hyperref}
           \\usepackage{hyperref}  
           [PACKAGES]
           [EXTRA]"
@@ -398,6 +398,13 @@
   :load-path "lisp/"
   :commands rk/org-export-pdf-language
   :bind (:map org-mode-map ("C-c e" . rk/org-export-pdf-language)))
+
+;; Cleanup PDF exports
+(use-package org-export-cleanup
+  :straight nil
+  :load-path "lisp/"
+  :commands rk/org-export-cleanup
+  :bind (:map org-mode-map ("C-c E" . rk/org-export-cleanup)))
 
 ;; Resumes
 

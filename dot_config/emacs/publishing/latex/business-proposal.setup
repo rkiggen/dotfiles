@@ -81,6 +81,10 @@
 #+LATEX_HEADER:     \vspace{2cm}
 #+LATEX_HEADER:     {\sffamily\bfseries\color{proposalprimary}\fontsize{32}{38}\selectfont
 #+LATEX_HEADER:       \@title\par}
+#+LATEX_HEADER:     \ifx\@subtitle\@empty\else
+#+LATEX_HEADER:       \vspace{0.4cm}
+#+LATEX_HEADER:       {\sffamily\color{proposalsecondary}\Large\@subtitle\par}
+#+LATEX_HEADER:     \fi
 #+LATEX_HEADER:     \vspace{0.8cm}
 #+LATEX_HEADER:     {\sffamily\color{proposalsecondary}\Large
 #+LATEX_HEADER:       \@date\par}

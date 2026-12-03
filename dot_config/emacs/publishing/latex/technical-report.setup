@@ -1,5 +1,5 @@
 
-# Technical Report - A4
+# Techniccal Report - A4
 # ======================
 # Usage: put  #+SETUPFILE: /path/to/technical-report.setup  at the top of an Org file.
 # Requires the "technical-report" class to be registered in `org-latex-classes'.
@@ -66,7 +66,20 @@
 #+LATEX_HEADER: \ifoot*{\csname @title\endcsname}
 #+LATEX_HEADER: \ofoot*{\thepage\ /\ \pageref{LastPage}}
 
+# Table column types (use in #+ATTR_LATEX :align)
+#
+# P{width}  Fixed-width column, left-aligned, text wraps.
+#           Example: P{3cm}. Works in any table.
+#
+# L{factor} Flexible column, left-aligned, text wraps; shares the
+#           width that's left after the fixed columns.
+#           Only in :environment tabularx with :width \textwidth.
+#           The factors of all L columns must add up to their count:
+#           L{1} L{1} = equal widths, L{0.5} L{1.5} = 1:3.
+#
+# Example: :environment tabularx :width \textwidth :align P{4cm} P{3cm} L{1}
 # Tables
+#+LATEX_HEADER: \newcolumntype{L}[1]{>{\raggedright\arraybackslash\hsize=#1\hsize}X}
 #+LATEX_HEADER: \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 # Cover page: full-page background image, darkened so the white text stays readable.
