@@ -1,10 +1,11 @@
 eval "$(starship init zsh)"
 eval "$(direnv hook zsh)"
+source <(fzf --zsh)
 
 # Automatically start tmux
-if [ -z "$TMUX" ]
-then
-    tmux attach -t TMUX || tmux new -s TMUX
+if [ -z "$TMUX" ]; then
+    #tmux attach -t TMUX || tmux new -s TMUX
+    tmux new-session -A -s main 'pfetch; exec zsh'
 fi
 
 # Automatically start SSH agent with fixed socked path (for development containers)
@@ -19,8 +20,6 @@ if [ $? -eq 2 ]; then
 fi
 
 export PATH=$PATH:~/.local/bin
-
-pfetch
 
 function yy() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
