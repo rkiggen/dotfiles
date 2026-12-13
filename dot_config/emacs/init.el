@@ -81,6 +81,32 @@
 
 ;;; Appearance
 
+;; Font size per monitor.  Emacs does not scale fonts per monitor on every
+;; platform, so text looks smaller on a high-density laptop screen.  Pick
+;; the default face height from the pixel density of the monitor the frame
+;; is on, and update it when the frame moves.
+(defvar rk/font-height-normal 110 "Default face height on normal-density monitors.")
+(defvar rk/font-height-hidpi 140 "Default face height on high-density monitors.")
+(defvar rk/hidpi-threshold 140 "Pixels per inch above which a monitor counts as high density.")
+
+(defun rk/adjust-font-for-monitor (&optional frame)
+  "Set the default font height on FRAME to suit its monitor."
+  (let* ((frame (or frame (selected-frame)))
+         (attrs (frame-monitor-attributes frame))
+         (px (nth 2 (alist-get 'geometry attrs)))
+         (mm (car (alist-get 'mm-size attrs)))
+         (dpi (if (and mm (> mm 0)) (/ (* px 25.4) mm) 96))
+         (height (if (> dpi rk/hidpi-threshold)
+                     rk/font-height-hidpi
+                   rk/font-height-normal)))
+    (when (and (display-graphic-p frame)
+               (not (eql height (face-attribute 'default :height frame))))
+      (set-face-attribute 'default frame :height height))))
+
+(add-hook 'move-frame-functions #'rk/adjust-font-for-monitor)
+(add-hook 'after-make-frame-functions #'rk/adjust-font-for-monitor)
+(add-hook 'window-setup-hook #'rk/adjust-font-for-monitor)
+
 ;; Theme
 (use-package doom-themes
   :config
@@ -137,8 +163,8 @@
 ;; Persist minibuffer history between Emacs sessions.
 (savehist-mode 1)
 
-;; Show a vertical guide at fill-column.
-(add-hook 'org-mode-hook #'display-fill-column-indicator-mode)
+;; Show a vertical guide at fill-column in code. Prose in Org is soft
+;; wrapped to the window, so a fixed  guide would only be misleading here
 (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
 (set-face-attribute 'fill-column-indicator nil
                     :foreground "gray40")
@@ -148,6 +174,7 @@
 (use-package evil
   :demand t
   :custom
+  (evil-respect-visual-line-mode t)   ; j/k move by screen line in visual-line-mode
   (evil-want-C-u-scroll t)
   :config
   (evil-mode 1))
@@ -238,20 +265,47 @@
 ;;; Text display and layout
 
 ;; Hard wrap text at fill-column by adding a newline at column-width.
-;(add-hook 'org-mode-hook #'auto-fill-mode)
+                                        ;(add-hook 'org-mode-hook #'auto-fill-mode)
 
 ;; Soft wrap (visually only) at a fixed width, independent of window size.
 ;; This does not modify the actual file contents.
+
+;; Soft wrap (visually only).  The wrap width follows the window: about 90%
+;; of its width, kept within `rk/prose-width-range'.  This does not modify
+;; the actual file contents.
+(defvar rk/prose-width-range '(80 . 140)
+  "Minimum and maximum soft-wrap width, in columns, for prose buffers.")
+
+(defun rk/update-prose-width (&optional frame)
+  "Fit the soft-wrap width of each prose window on FRAME to that window."
+  (dolist (win (window-list frame 'no-minibuf))
+    (with-current-buffer (window-buffer win)
+      (when (bound-and-true-p visual-fill-column-mode)
+        (let ((width (max (car rk/prose-width-range)
+                          (min (cdr rk/prose-width-range)
+                               (floor (* 0.9 (window-total-width win)))))))
+          (unless (eql width visual-fill-column-width)
+            (setq-local visual-fill-column-width width)
+            (visual-fill-column-mode 1)))))))   ; re-apply the margins
+
 (use-package visual-fill-column
   :demand t
   :hook (org-mode . visual-line-mode)
   :custom
-  (visual-fill-column-width 120)
-  (visual-fill-column-center-text nil)
+  (visual-fill-column-width 120) ; initial value adjusted per window
+  (visual-fill-column-center-text t)
   :config
   ;; Keep visual-fill-column in sync with visual-line-mode.
-  (add-hook 'visual-line-mode-hook
-            #'visual-fill-column-for-vline))
+  (add-hook 'visual-line-mode-hook #'visual-fill-column-for-vline)
+  ;; Recompute the width when a window is resized or shows another buffer.
+  (add-hook 'window-size-change-functions #'rk/update-prose-width)
+  (add-hook 'window-buffer-change-functions #'rk/update-prose-width)
+  )
+
+;; Indent soft-wrapped continuation lines to match the line they belong to
+;; (e.g. list items line up under the text after the bullet).  Display only;
+;; the file contents are not changed.  Built in since Emacs 30.
+(add-hook 'org-mode-hook #'visual-wrap-prefix-mode)  
 
 ;; Truncate long lines rather than visually wrapping them
 ;; when editing an Org source block.

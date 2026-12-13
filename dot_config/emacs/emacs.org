@@ -225,37 +225,63 @@ dependency.  The [[https://github.com/rainstormstudio/nerd-icons.el#installing-f
 =M-x nerd-icons-install-fonts=.
 
 #+begin_src emacs-lisp
-;;; Appearance
+  ;;; Appearance
 
-;; Theme
-(use-package doom-themes
-  :config
-  ;; Improve the appearance of Org headings, blocks and keywords.
-  (doom-themes-org-config)
-  (load-theme 'doom-material-dark t))
+  ;; Font size per monitor.  Emacs does not scale fonts per monitor on every
+  ;; platform, so text looks smaller on a high-density laptop screen.  Pick
+  ;; the default face height from the pixel density of the monitor the frame
+  ;; is on, and update it when the frame moves.
+  (defvar rk/font-height-normal 110 "Default face height on normal-density monitors.")
+  (defvar rk/font-height-hidpi 140 "Default face height on high-density monitors.")
+  (defvar rk/hidpi-threshold 140 "Pixels per inch above which a monitor counts as high density.")
 
-;; Make vertical window separators look nicer in terminal Emacs.
-(set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│))
+  (defun rk/adjust-font-for-monitor (&optional frame)
+    "Set the default font height on FRAME to suit its monitor."
+    (let* ((frame (or frame (selected-frame)))
+           (attrs (frame-monitor-attributes frame))
+           (px (nth 2 (alist-get 'geometry attrs)))
+           (mm (car (alist-get 'mm-size attrs)))
+           (dpi (if (and mm (> mm 0)) (/ (* px 25.4) mm) 96))
+           (height (if (> dpi rk/hidpi-threshold)
+                       rk/font-height-hidpi
+                     rk/font-height-normal)))
+      (when (and (display-graphic-p frame)
+                 (not (eql height (face-attribute 'default :height frame))))
+        (set-face-attribute 'default frame :height height))))
 
-;; Modeline
-(use-package doom-modeline
-  :init
-  (doom-modeline-mode 1)
-  :config
-  (column-number-mode 1)
-  ;; Required for doom-modeline-time to show anything.
-  (display-time-mode 1)
-  :custom
-  (doom-modeline-height 30)
-  (doom-modeline-window-width-limit nil)
-  (doom-modeline-buffer-file-name-style 'truncate-with-project)
-  (doom-modeline-minor-modes nil)
-  (doom-modeline-enable-word-count nil)
-  (doom-modeline-buffer-encoding nil)
-  (doom-modeline-buffer-modification-icon t)
-  (doom-modeline-env-python-executable "python")
-  (doom-modeline-time t)
-  (doom-modeline-vcs-max-length 50))
+  (add-hook 'move-frame-functions #'rk/adjust-font-for-monitor)
+  (add-hook 'after-make-frame-functions #'rk/adjust-font-for-monitor)
+  (add-hook 'window-setup-hook #'rk/adjust-font-for-monitor)
+
+  ;; Theme
+  (use-package doom-themes
+    :config
+    ;; Improve the appearance of Org headings, blocks and keywords.
+    (doom-themes-org-config)
+    (load-theme 'doom-material-dark t))
+
+  ;; Make vertical window separators look nicer in terminal Emacs.
+  (set-display-table-slot standard-display-table 'vertical-border (make-glyph-code ?│))
+
+  ;; Modeline
+  (use-package doom-modeline
+    :init
+    (doom-modeline-mode 1)
+    :config
+    (column-number-mode 1)
+    ;; Required for doom-modeline-time to show anything.
+    (display-time-mode 1)
+    :custom
+    (doom-modeline-height 30)
+    (doom-modeline-window-width-limit nil)
+    (doom-modeline-buffer-file-name-style 'truncate-with-project)
+    (doom-modeline-minor-modes nil)
+    (doom-modeline-enable-word-count nil)
+    (doom-modeline-buffer-encoding nil)
+    (doom-modeline-buffer-modification-icon t)
+    (doom-modeline-env-python-executable "python")
+    (doom-modeline-time t)
+    (doom-modeline-vcs-max-length 50))
 #+end_src
 
 ** Editing defaults and history
@@ -265,37 +291,37 @@ These are general editing preferences, not language-specific rules.  The
 override it where appropriate.
 
 #+begin_src emacs-lisp
-;;; Editing defaults
+  ;;; Editing defaults
 
-(setq-default
- indent-tabs-mode nil
- tab-width 4
- fill-column 120)
+  (setq-default
+   indent-tabs-mode nil
+   tab-width 4
+   fill-column 120)
 
-;; Typing replaces the active region.
-(delete-selection-mode 1)
+  ;; Typing replaces the active region.
+  (delete-selection-mode 1)
 
-;; Keep Emacs-maintained state files out of the top-level directory.
-(let ((state-dir (expand-file-name "state/" user-emacs-directory)))
-  (make-directory state-dir t)
-  (setq save-place-file (expand-file-name "places" state-dir)
-        recentf-save-file (expand-file-name "recentf" state-dir)
-        savehist-file (expand-file-name "history" state-dir)))
+  ;; Keep Emacs-maintained state files out of the top-level directory.
+  (let ((state-dir (expand-file-name "state/" user-emacs-directory)))
+    (make-directory state-dir t)
+    (setq save-place-file (expand-file-name "places" state-dir)
+          recentf-save-file (expand-file-name "recentf" state-dir)
+          savehist-file (expand-file-name "history" state-dir)))
 
-;; Restore the last cursor position when reopening a file.
-(save-place-mode 1)
+  ;; Restore the last cursor position when reopening a file.
+  (save-place-mode 1)
 
-;; Keep a list of recently visited files.
-(recentf-mode 1)
+  ;; Keep a list of recently visited files.
+  (recentf-mode 1)
 
-;; Persist minibuffer history between Emacs sessions.
-(savehist-mode 1)
+  ;; Persist minibuffer history between Emacs sessions.
+  (savehist-mode 1)
 
-;; Show a vertical guide at fill-column.
-(add-hook 'org-mode-hook #'display-fill-column-indicator-mode)
-(add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
-(set-face-attribute 'fill-column-indicator nil
-                    :foreground "gray40")
+  ;; Show a vertical guide at fill-column in code. Prose in Org is soft
+  ;; wrapped to the window, so a fixed  guide would only be misleading here
+  (add-hook 'prog-mode-hook #'display-fill-column-indicator-mode)
+  (set-face-attribute 'fill-column-indicator nil
+                      :foreground "gray40")
 #+end_src
 
 ** Modal editing
@@ -305,14 +331,15 @@ states.  In normal state, =C-u= scrolls upwards rather than acting as Emacs'
 universal argument.
 
 #+begin_src emacs-lisp
-;;; Evil
+  ;;; Evil
 
-(use-package evil
-  :demand t
-  :custom
-  (evil-want-C-u-scroll t)
-  :config
-  (evil-mode 1))
+  (use-package evil
+    :demand t
+    :custom
+    (evil-respect-visual-line-mode t)   ; j/k move by screen line in visual-line-mode
+    (evil-want-C-u-scroll t)
+    :config
+    (evil-mode 1))
 #+end_src
 
 ** Completion and navigation
@@ -484,43 +511,70 @@ buffer (=C-c '=).
 Wide Org tables are handled with horizontal scrolling, provided by =phscroll=.
 
 #+begin_src emacs-lisp
-;;; Text display and layout
+        ;;; Text display and layout
 
-;; Hard wrap text at fill-column by adding a newline at column-width.
-;(add-hook 'org-mode-hook #'auto-fill-mode)
+  ;; Hard wrap text at fill-column by adding a newline at column-width.
+                                          ;(add-hook 'org-mode-hook #'auto-fill-mode)
 
-;; Soft wrap (visually only) at a fixed width, independent of window size.
-;; This does not modify the actual file contents.
-(use-package visual-fill-column
-  :demand t
-  :hook (org-mode . visual-line-mode)
-  :custom
-  (visual-fill-column-width 120)
-  (visual-fill-column-center-text nil)
-  :config
-  ;; Keep visual-fill-column in sync with visual-line-mode.
-  (add-hook 'visual-line-mode-hook
-            #'visual-fill-column-for-vline))
+  ;; Soft wrap (visually only) at a fixed width, independent of window size.
+  ;; This does not modify the actual file contents.
 
-;; Truncate long lines rather than visually wrapping them
-;; when editing an Org source block.
-(add-hook 'org-src-mode-hook
-          (lambda ()
-            (setq-local truncate-lines t)))
+  ;; Soft wrap (visually only).  The wrap width follows the window: about 90%
+  ;; of its width, kept within `rk/prose-width-range'.  This does not modify
+  ;; the actual file contents.
+  (defvar rk/prose-width-range '(80 . 140)
+    "Minimum and maximum soft-wrap width, in columns, for prose buffers.")
 
-;; Provide horizontal scrolling for wide Org tables.
-(use-package phscroll
-  :straight (phscroll
-             :type git
-             :host github
-             :repo "misohena/phscroll"
-             :files ("*.el"))
-  :after org
-  :init
-  (setq org-startup-truncated nil)
-  :config
-  (require 'org-phscroll)
-  (org-phscroll-activate))
+  (defun rk/update-prose-width (&optional frame)
+    "Fit the soft-wrap width of each prose window on FRAME to that window."
+    (dolist (win (window-list frame 'no-minibuf))
+      (with-current-buffer (window-buffer win)
+        (when (bound-and-true-p visual-fill-column-mode)
+          (let ((width (max (car rk/prose-width-range)
+                            (min (cdr rk/prose-width-range)
+                                 (floor (* 0.9 (window-total-width win)))))))
+            (unless (eql width visual-fill-column-width)
+              (setq-local visual-fill-column-width width)
+              (visual-fill-column-mode 1)))))))   ; re-apply the margins
+
+  (use-package visual-fill-column
+    :demand t
+    :hook (org-mode . visual-line-mode)
+    :custom
+    (visual-fill-column-width 120) ; initial value adjusted per window
+    (visual-fill-column-center-text t)
+    :config
+    ;; Keep visual-fill-column in sync with visual-line-mode.
+    (add-hook 'visual-line-mode-hook #'visual-fill-column-for-vline)
+    ;; Recompute the width when a window is resized or shows another buffer.
+    (add-hook 'window-size-change-functions #'rk/update-prose-width)
+    (add-hook 'window-buffer-change-functions #'rk/update-prose-width)
+    )
+
+  ;; Indent soft-wrapped continuation lines to match the line they belong to
+  ;; (e.g. list items line up under the text after the bullet).  Display only;
+  ;; the file contents are not changed.  Built in since Emacs 30.
+  (add-hook 'org-mode-hook #'visual-wrap-prefix-mode)  
+
+  ;; Truncate long lines rather than visually wrapping them
+  ;; when editing an Org source block.
+  (add-hook 'org-src-mode-hook
+            (lambda ()
+              (setq-local truncate-lines t)))
+
+  ;; Provide horizontal scrolling for wide Org tables.
+  (use-package phscroll
+    :straight (phscroll
+               :type git
+               :host github
+               :repo "misohena/phscroll"
+               :files ("*.el"))
+    :after org
+    :init
+    (setq org-startup-truncated nil)
+    :config
+    (require 'org-phscroll)
+    (org-phscroll-activate))
 #+end_src
 
 * Writing documents
